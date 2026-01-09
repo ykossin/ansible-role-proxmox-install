@@ -1,0 +1,89 @@
+---
+# Основные задачи для установки Proxmox VE
+
+- name: Обновление списка пакетов
+  apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Установка необходимых пакетов
+  apt:
+    name:
+      - curl
+      - wget
+      - gnupg2
+      - ca-certificates
+      - apt-transport-https
+    state: present
+
+- name: Проверка совместимости версии Proxmox VE с Debian
+  fail:
+    msg: "Proxmox VE 9.x требует Debian 13 (Trixie). Текущая версия: {{ ansible_distribution }} {{ ansible_distribution_version }} ({{ ansible_distribution_release }}). Используйте proxmox_version: '8' для Debian 12 или обновите систему до Debian 13 для Proxmox VE 9."
+  when: 
+    - proxmox_version|int >= 9
+    - ansible_distribution_version|int < 13
+    - ansible_distribution_release|lower != "trixie"
+
+- name: Добавление GPG ключа Proxmox (enterprise)
+  apt_key:
+    url: "https://enterprise.proxmox.com/debian/proxmox-release-{{ proxmox_version }}.gpg"
+    state: present
+  when: proxmox_repo == "enterprise"
+  ignore_errors: yes
+
+- name: Добавление GPG ключа Proxmox (no-subscription)
+  apt_key:
+    url: "https://download.proxmox.com/debian/proxmox-release-{{ proxmox_version }}.gpg"
+    state: present
+  when: proxmox_repo == "no-subscription"
+
+- name: Добавление репозитория Proxmox (enterprise)
+  apt_repository:
+    repo: "deb https://enterprise.proxmox.com/debian/pve {{ ansible_distribution_release }} pve-enterprise"
+    state: present
+  when: proxmox_repo == "enterprise"
+
+- name: Добавление репозитория Proxmox (no-subscription)
+  apt_repository:
+    repo: "deb https://download.proxmox.com/debian/pve {{ ansible_distribution_release }} pve-no-subscription"
+    state: present
+  when: proxmox_repo == "no-subscription"
+
+- name: Обновление списка пакетов после добавления репозитория
+  apt:
+    update_cache: true
+
+- name: Установка пакетов Proxmox VE
+  apt:
+    name:
+      - proxmox-ve
+      - postfix
+      - open-iscsi
+    state: present
+    update_cache: true
+
+- name: Установка ядра Proxmox
+  apt:
+    name: "{{ proxmox_kernel }}"
+    state: present
+  ignore_errors: yes
+
+- name: Отключение enterprise репозитория (если используется no-subscription)
+  lineinfile:
+    path: /etc/apt/sources.list.d/pve-enterprise.list
+    regexp: '^deb'
+    line: '#deb https://enterprise.proxmox.com/debian/pve {{ ansible_distribution_release }} pve-enterprise'
+    state: present
+  when: proxmox_repo == "no-subscription"
+  ignore_errors: yes
+
+- name: Уведомление о необходимости перезагрузки
+  debug:
+    msg: "Proxmox VE установлен. Требуется перезагрузка системы для применения изменений."
+  when: proxmox_reboot_after_install
+
+- name: Перезагрузка системы
+  reboot:
+    msg: "Перезагрузка для применения конфигурации Proxmox VE"
+    reboot_timeout: 600
+  when: proxmox_reboot_after_install

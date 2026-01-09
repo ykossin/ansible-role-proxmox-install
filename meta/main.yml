@@ -1,0 +1,22 @@
+---
+galaxy_info:
+  author: y.kossin
+  role_name: proxmox-install
+  namespace: ykossin
+  description: Установка и настройка Proxmox VE на Debian-based системе
+  license: ISC
+  min_ansible_version: "2.9"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+        - bullseye
+  galaxy_tags:
+    - proxmox
+    - virtualization
+    - debian
+    - pve
+
+dependencies: []
+  # При использовании официальных ролей раскомментировать:
+  # - lae.proxmox

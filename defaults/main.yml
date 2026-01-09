@@ -1,0 +1,49 @@
+---
+# Переменные по умолчанию для роли proxmox-install
+# Обновлено: январь 2026
+
+# Версия Proxmox VE
+# ВАЖНО: Proxmox VE 9.x требует Debian 13 "Trixie"
+# Proxmox VE 8.x поддерживает Debian 12 "bookworm"
+# Для сервера Bindki-backup (Debian 12) используйте версию "8"
+# Для Proxmox VE 9.x сначала обновите систему до Debian 13
+proxmox_version: "8"  # Используйте "9" только если система на Debian 13
+
+# Репозиторий Proxmox (no-subscription или enterprise)
+proxmox_repo: "no-subscription"
+
+# Подписка Proxmox (true/false)
+proxmox_subscription: false
+
+# Включить кластер (true/false)
+proxmox_cluster_enabled: false
+
+# Имя кластера (если включен)
+proxmox_cluster_name: "pve-cluster"
+
+# Включить PCI passthrough
+proxmox_pci_passthrough: true
+
+# Ядро Proxmox
+# Для Proxmox VE 8.x: pve-kernel-6.2 или pve-kernel-6.5
+# Для Proxmox VE 9.x: pve-kernel-6.17 или pve-kernel-6.14
+proxmox_kernel: "pve-kernel-6.5"  # Обновлено для Proxmox VE 8 (последняя стабильная)
+
+# Настройки сети (опционально)
+proxmox_network_configure: false
+proxmox_network_bridge: "vmbr0"
+proxmox_network_ip: ""
+proxmox_network_gateway: ""
+proxmox_network_dns: "8.8.8.8"
+
+# Email для уведомлений (опционально)
+proxmox_email: ""
+
+# Язык интерфейса
+proxmox_language: "en"
+
+# Настройки безопасности
+proxmox_ssh_keys_only: false
+
+# Перезагрузить после установки
+proxmox_reboot_after_install: true

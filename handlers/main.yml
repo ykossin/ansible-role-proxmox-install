@@ -1,0 +1,12 @@
+---
+# Обработчики событий
+
+- name: restart networking
+  systemd:
+    name: networking
+    state: restarted
+
+- name: reload proxmox
+  systemd:
+    name: pve-cluster
+    state: reloaded
